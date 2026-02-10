@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026年土耳其人口與信仰全景交互報告</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #fdfbf7;
+            color: #2d3748;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 380px;
+            max-height: 450px;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(229, 231, 235, 0.5);
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.06);
+        }
+        .nav-btn {
+            transition: all 0.2s ease;
+        }
+        .nav-btn.active {
+            background-color: #c05621;
+            color: white;
+            box-shadow: 0 4px 6px rgba(192, 86, 33, 0.3);
+        }
+        .stat-value {
+            background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+    <!-- Chosen Palette: Heritage Warmth (Background: #fdfbf7, Primary: #c05621 (Terra Cotta), Secondary: #2c7a7b (Teal)) -->
+    
+    <!-- Application Structure Plan:
+         1. Hero Header: 簡潔的標題與動態數據更新時間。
+         2. 精華數據看板 (Dashboard): 四個核心指標卡片，提供即時的量化認知。
+         3. 人口結構深度解析:
+            - 左側：族群構成環形圖（強調多元文化）。
+            - 右側：年齡分佈水平長條圖（強調人口轉型與紅利期）。
+         4. 信仰與社會變遷專題: 
+            - 交互式圖表，允許用戶在「名義教派」與「實際虔誠度」間切換。
+            - 加入解說文字框，隨圖表切換動態更新內容，解釋土耳其世俗化進程。
+         5. 趨勢總結: 以文字形式整合洞察。
+    -->
+
+    <!-- Visualization & Content Choices:
+         - 核心指標: 使用簡單 HTML 元件。目標: 快速告知。
+         - 族群: Chart.js Doughnut。目標: 比例比較。原因: 易於觀察主要民族與少數民族的相對規模。
+         - 年齡: Chart.js Bar (Horizontal)。目標: 類別對比。原因: 水平條形圖更適合展示帶長標籤的年齡區段，清晰展現「中年化」趨勢。
+         - 宗教: Chart.js Bar with Toggle。目標: 展示現狀與趨勢。原因: 透過交互讓用戶理解 99% 穆斯林這一數字背後的社會真實多樣性。
+         - 確認無 SVG 或 Mermaid JS。
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="antialiased">
+
+    <!-- Navigation/Header -->
+    <nav class="sticky top-0 z-50 glass-effect border-b border-gray-100 py-4 px-6 mb-8">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 bg-[#c05621] rounded-lg"></div>
+                <span class="text-xl font-bold tracking-tight text-gray-800">土耳其 <span class="text-[#c05621]">2026</span></span>
+            </div>
+            <div class="hidden md:flex space-x-6 text-sm font-medium text-gray-500">
+                <a href="#demographics" class="hover:text-[#c05621] transition-colors">人口統計</a>
+                <a href="#religion" class="hover:text-[#c05621] transition-colors">宗教信仰</a>
+                <a href="#" class="px-4 py-2 bg-gray-800 text-white rounded-full text-xs hover:bg-black transition-all">下載報告</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-6 space-y-12">
+
+        <!-- Intro Section -->
+        <header class="text-center py-8">
+            <h2 class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-6">
+                跨越東西方的<span class="text-[#c05621]">人口與信仰演變</span>
+            </h2>
+            <p class="max-w-3xl mx-auto text-lg text-gray-600 leading-relaxed">
+                身為區域大國，其人口紅利正處於歷史性的轉折點，傳統的宗教結構也在全球化與現代化的交織下，於新一代土耳其人中悄然轉型。
+            </p>
+        </header>
+
+        <!-- Section 1: Key Metrics Dashboard -->
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="card p-8 relative overflow-hidden">
+                <div class="text-xs font-bold text-[#c05621] uppercase mb-4 tracking-widest">總人口</div>
+                <div class="stat-value text-5xl font-bold">8,790<span class="text-2xl ml-1 font-normal opacity-70">萬</span></div>
+                <div class="mt-4 text-sm text-gray-400">穩步增長中 (不含難民)</div>
+            </div>
+            <div class="card p-8">
+                <div class="text-xs font-bold text-[#2c7a7b] uppercase mb-4 tracking-widest">中位年齡</div>
+                <div class="stat-value text-5xl font-bold">33.9<span class="text-2xl ml-1 font-normal opacity-70">歲</span></div>
+                <div class="mt-4 text-sm text-gray-400">人口正趨於成熟化</div>
+            </div>
+            <div class="card p-8">
+                <div class="text-xs font-bold text-blue-500 uppercase mb-4 tracking-widest">城市化</div>
+                <div class="stat-value text-5xl font-bold">77.5<span class="text-2xl ml-1 font-normal opacity-70">%</span></div>
+                <div class="mt-4 text-sm text-gray-400">大伊斯坦堡區為核心</div>
+            </div>
+            <div class="card p-8">
+                <div class="text-xs font-bold text-red-500 uppercase mb-4 tracking-widest">生育率</div>
+                <div class="stat-value text-5xl font-bold">1.51</div>
+                <div class="mt-4 text-sm text-gray-400">低於更替水平 2.1</div>
+            </div>
+        </section>
+
+        <!-- Section 2: Population Architecture -->
+        <section id="demographics" class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            <!-- Ethnicity -->
+            <div class="card p-8">
+                <div class="flex items-center justify-between mb-8">
+                    <h3 class="text-2xl font-bold text-gray-800">多元族群構成</h3>
+                    <div class="text-xs bg-gray-100 px-3 py-1 rounded-full text-gray-500">2026 社會學估算</div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="ethnicityChart"></canvas>
+                </div>
+                <div class="mt-8 border-t border-gray-50 pt-6">
+                    <p class="text-sm text-gray-600 italic">
+                        *土耳其法律與官方統計中，強調「土耳其公民」之統一身份，族裔數據主要來自國際研究機構與學術估算。
+                    </p>
+                </div>
+            </div>
+
+            <!-- Age Structure -->
+            <div class="card p-8">
+                <div class="flex items-center justify-between mb-8">
+                    <h3 class="text-2xl font-bold text-gray-800">年齡結構轉型</h3>
+                    <div class="text-xs bg-gray-100 px-3 py-1 rounded-full text-gray-500">人口紅利窗口期</div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="ageChart"></canvas>
+                </div>
+                <div class="mt-8 grid grid-cols-3 gap-4 text-center">
+                    <div class="p-3 bg-red-50 rounded-xl">
+                        <div class="text-lg font-bold text-red-600">20.4%</div>
+                        <div class="text-[10px] text-red-400 uppercase">兒童</div>
+                    </div>
+                    <div class="p-3 bg-green-50 rounded-xl">
+                        <div class="text-lg font-bold text-green-600">68.4%</div>
+                        <div class="text-[10px] text-green-400 uppercase">勞動力</div>
+                    </div>
+                    <div class="p-3 bg-blue-50 rounded-xl">
+                        <div class="text-lg font-bold text-blue-600">11.2%</div>
+                        <div class="text-[10px] text-blue-400 uppercase">老年</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Religion & Secularization (Interactive) -->
+        <section id="religion" class="card p-10">
+            <div class="flex flex-col lg:flex-row gap-12">
+                <!-- Text Sidebar -->
+                <div class="lg:w-1/3">
+                    <div class="flex items-center space-x-2 mb-4">
+                        <span class="w-3 h-3 rounded-full bg-[#c05621]"></span>
+                        <h3 class="text-2xl font-bold text-gray-800">信仰圖譜的演進</h3>
+                    </div>
+                    <p class="text-gray-600 mb-8 leading-relaxed">
+                        土耳其作為一個世俗共和國，其宗教景觀正經歷深刻的內部轉變。雖然在名義上幾乎全民皆為穆斯林，但現代土耳其人對宗教的實踐程度各異。
+                    </p>
+                    
+                    <!-- Dynamic Toggle Buttons -->
+                    <div class="space-y-3">
+                        <button onclick="updateReligionView('sects')" id="btn-sects" class="nav-btn active w-full text-left px-6 py-4 rounded-xl border border-gray-100 flex items-center justify-between group">
+                            <div>
+                                <div class="font-bold">傳統教派分佈</div>
+                                <div class="text-xs opacity-70">遜尼派與阿列維派之比</div>
+                            </div>
+                            <span class="group-hover:translate-x-1 transition-transform">→</span>
+                        </button>
+                        <button onclick="updateReligionView('lifestyle')" id="btn-lifestyle" class="nav-btn w-full text-left px-6 py-4 rounded-xl border border-gray-100 text-gray-500 flex items-center justify-between group">
+                            <div>
+                                <div class="font-bold">宗教實踐與認同</div>
+                                <div class="text-xs opacity-70">世俗化與虔誠度現狀</div>
+                            </div>
+                            <span class="group-hover:translate-x-1 transition-transform">→</span>
+                        </button>
+                    </div>
+
+                    <div id="info-panel" class="mt-8 p-6 bg-orange-50 rounded-2xl border-l-4 border-[#c05621] transition-all duration-300">
+                        <h4 id="panel-title" class="font-bold text-[#c05621] mb-2">主流地位</h4>
+                        <p id="panel-desc" class="text-sm text-gray-700 leading-relaxed">
+                            <strong>遜尼派 (Sunni)</strong> 佔據主導地位。阿列維派 (Alevis) 是最大的少數派，其信仰具有高度融合性。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Interactive Chart Panel -->
+                <div class="lg:w-2/3 bg-gray-50 rounded-3xl p-8">
+                    <div class="chart-container">
+                        <canvas id="religionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final Synthesis -->
+        <section class="max-w-4xl mx-auto pb-20">
+            <div class="text-center">
+                <h4 class="text-xl font-bold text-gray-800 mb-4">總結：一個轉型中的安那托利亞</h4>
+                <p class="text-gray-500 leading-relaxed">
+                    2026 年的土耳其正處於「中等年齡」社會的門檻。隨着生育率的下降，國家面臨從勞動力紅利轉向社會保障體系現代化的挑戰。與此同時，信仰與生活方式的多元化證明了土耳其社會的堅韌與開放。理解這組數據，即是理解中東與歐洲交界處最重要地緣政治節點的未來。
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-100 py-10 px-6 mt-12">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center text-sm text-gray-400">
+            <p>© 2026 土耳其人口研究中心 (TPRC). 本網頁為交互式演示報告。</p>
+            <div class="mt-4 md:mt-0 flex space-x-6">
+                <a href="#" class="hover:text-gray-600">隱私權限</a>
+                <a href="#" class="hover:text-gray-600">數據方法論</a>
+                <a href="#" class="hover:text-gray-600">聯絡我們</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- 數據結構 ---
+        const appData = {
+            ethnicity: {
+                labels: ['土耳其族 (主体)', '庫爾德族', '少數民族 (阿拉伯/切爾克斯等)'],
+                data: [72.5, 19, 8.5],
+                colors: ['#c05621', '#2c7a7b', '#e2e8f0']
+            },
+            age: {
+                labels: ['0-14歲 (兒童期)', '15-64歲 (核心勞動力)', '65歲+ (老齡人口)'],
+                data: [20.4, 68.4, 11.2],
+                colors: ['#fc8181', '#48bb78', '#4299e1']
+            },
+            religion: {
+                sects: {
+                    title: "教派構成 (歷史性/名義分佈)",
+                    labels: ['遜尼派 (Sunni)', '阿列維派 (Alevis)', '什葉派/其他', '少數宗教'],
+                    data: [78, 18, 3, 1],
+                    colors: ['#dd6b20', '#319795', '#805ad5', '#a0aec0'],
+                    panelTitle: "主流地位與少數派",
+                    panelDesc: "<strong>遜尼派</strong> 是傳統的核心，約佔總人口 70-85%。<strong>阿列維派</strong> 作為最大的文化少數教派，其獨特的信仰實踐在當代土耳其具有重要文化意義。"
+                },
+                lifestyle: {
+                    title: "宗教實踐與社會趨勢 (2026 現狀)",
+                    labels: ['虔誠穆斯林', '文化/名義穆斯林', '不信教/無神論'],
+                    data: [46, 45, 9],
+                    colors: ['#2f855a', '#f6ad55', '#e53e3e'],
+                    panelTitle: "世俗化進程",
+                    panelDesc: "數據顯示，隨着受教育程度提高與城市化，自稱<strong>不信教或無神論者</strong>的比例已穩定增長至約 9%。而「虔誠程度」也從早年的半數以上下降至約 46%。"
+                }
+            }
+        };
+
+        // --- 初始化圖表 ---
+
+        // 1. Ethnicity Doughnut
+        const ethCtx = document.getElementById('ethnicityChart').getContext('2d');
+        const ethChart = new Chart(ethCtx, {
+            type: 'doughnut',
+            data: {
+                labels: appData.ethnicity.labels,
+                datasets: [{
+                    data: appData.ethnicity.data,
+                    backgroundColor: appData.ethnicity.colors,
+                    hoverOffset: 10,
+                    borderWidth: 4,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { padding: 25, usePointStyle: true } }
+                }
+            }
+        });
+
+        // 2. Age Horizontal Bar
+        const ageCtx = document.getElementById('ageChart').getContext('2d');
+        const ageChart = new Chart(ageCtx, {
+            type: 'bar',
+            data: {
+                labels: appData.age.labels,
+                datasets: [{
+                    data: appData.age.data,
+                    backgroundColor: appData.age.colors,
+                    borderRadius: 12,
+                    barPercentage: 0.5
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { beginAtZero: true, max: 80, grid: { display: false } },
+                    y: { grid: { display: false } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // 3. Religion Toggle Chart
+        const relCtx = document.getElementById('religionChart').getContext('2d');
+        let religionChartInstance = new Chart(relCtx, {
+            type: 'bar',
+            data: {
+                labels: appData.religion.sects.labels,
+                datasets: [{
+                    data: appData.religion.sects.data,
+                    backgroundColor: appData.religion.sects.colors,
+                    borderRadius: 12,
+                    barPercentage: 0.6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } },
+                    x: { grid: { display: false } }
+                },
+                plugins: {
+                    legend: { display: false },
+                    title: { display: true, text: appData.religion.sects.title, font: { size: 16, weight: '700' }, padding: 30 }
+                }
+            }
+        });
+
+        // --- 交互邏輯 ---
+
+        function updateReligionView(type) {
+            const config = appData.religion[type];
+            
+            // 更新圖表
+            religionChartInstance.data.labels = config.labels;
+            religionChartInstance.data.datasets[0].data = config.data;
+            religionChartInstance.data.datasets[0].backgroundColor = config.colors;
+            religionChartInstance.options.plugins.title.text = config.title;
+            religionChartInstance.update();
+
+            // 更新按鈕樣式
+            const btnSects = document.getElementById('btn-sects');
+            const btnLife = document.getElementById('btn-lifestyle');
+            
+            if(type === 'sects') {
+                btnSects.classList.add('active', 'text-white');
+                btnLife.classList.remove('active', 'text-white');
+                btnLife.classList.add('text-gray-500');
+            } else {
+                btnLife.classList.add('active', 'text-white');
+                btnSects.classList.remove('active', 'text-white');
+                btnSects.classList.add('text-gray-500');
+            }
+
+            // 更新資訊面板 (帶淡入淡出動畫)
+            const infoPanel = document.getElementById('info-panel');
+            infoPanel.style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('panel-title').innerText = config.panelTitle;
+                document.getElementById('panel-desc').innerHTML = config.panelDesc;
+                
+                // 動態切換顏色
+                infoPanel.className = type === 'sects' ? 
+                    "mt-8 p-6 bg-orange-50 rounded-2xl border-l-4 border-[#c05621] transition-all duration-300" :
+                    "mt-8 p-6 bg-emerald-50 rounded-2xl border-l-4 border-emerald-600 transition-all duration-300";
+                
+                infoPanel.style.opacity = '1';
+            }, 200);
+        }
+
+    </script>
+</body>
+</html>
